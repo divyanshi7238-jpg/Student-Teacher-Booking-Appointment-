@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduBook — Student-Teacher Appointment System</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════
+   DESIGN TOKENS
+══════════════════════════════════════════ */
+:root{
+  --bg:#080A0E;
+  --surface:#10131A;
+  --s2:#181C26;
+  --s3:#1F2330;
+  --border:rgba(255,255,255,0.06);
+  --border2:rgba(255,255,255,0.11);
+  --text:#EEF0F5;
+  --t2:#8B90A0;
+  --t3:#4A5060;
+  --accent:#5B6BF8;
+  --a2:#7B8BFF;
+  --aglow:rgba(91,107,248,0.22);
+  --green:#00C9A7;
+  --gglow:rgba(0,201,167,0.18);
+  --red:#FF5E7E;
+  --rglow:rgba(255,94,126,0.18);
+  --gold:#F5A623;
+  --radius:14px;
+  --rsm:8px;
+  --rlg:20px;
+  --shadow:0 8px 40px rgba(0,0,0,0.5);
+  --shadowlg:0 20px 80px rgba(0,0,0,0.7);
+  --ff-display:'Syne',sans-serif;
+  --ff-body:'DM Sans',sans-serif;
+  --ease:cubic-bezier(0.16,1,0.3,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--ff-body);font-size:15px;line-height:1.6;min-height:100vh;overflow-x:hidden}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:99px}
+
+/* ══════════════════════════════════════════
+   PAGE SYSTEM
+══════════════════════════════════════════ */
+.page{display:none;min-height:100vh;animation:fadeIn .35s var(--ease)}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* ══════════════════════════════════════════
+   LANDING
+══════════════════════════════════════════ */
+#pg-land{position:relative;overflow:hidden}
+.land-bg{position:fixed;inset:0;pointer-events:none;z-index:0}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.022) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.022) 1px,transparent 1px);background-size:56px 56px}
+.orb{position:absolute;border-radius:50%;filter:blur(110px);animation:drift 14s ease-in-out infinite alternate}
+.o1{width:700px;height:700px;background:var(--accent);opacity:.28;top:-200px;right:-150px}
+.o2{width:500px;height:500px;background:#E8437A;opacity:.2;bottom:-50px;left:-150px;animation-delay:-5s;animation-duration:18s}
+.o3{width:350px;height:350px;background:var(--green);opacity:.16;top:45%;left:38%;animation-delay:-10s;animation-duration:22s}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}100%{transform:translate(50px,35px) scale(1.12)}}
+
+.topnav{position:relative;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:1.4rem 4rem;border-bottom:1px solid var(--border);backdrop-filter:blur(24px);background:rgba(8,10,14,.55)}
+.brand{display:flex;align-items:center;gap:.6rem;font-family:var(--ff-display);font-size:1.35rem;font-weight:800;cursor:pointer;user-select:none}
+.brand-icon{color:var(--a2);display:inline-block;animation:spin 24s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.topnav-links{display:flex;align-items:center;gap:.6rem}
+
+.hero{position:relative;z-index:5;max-width:920px;margin:0 auto;padding:7rem 2rem 3.5rem;text-align:center}
+.hero-pill{display:inline-flex;align-items:center;gap:.5rem;padding:.38rem 1.1rem;background:rgba(91,107,248,.12);border:1px solid rgba(91,107,248,.28);border-radius:99px;font-size:.75rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--a2);margin-bottom:2rem;animation:up .8s var(--ease) both}
+.hero-title{font-family:var(--ff-display);font-size:clamp(3.2rem,8vw,6.8rem);font-weight:800;line-height:1.0;letter-spacing:-.03em;margin-bottom:1.4rem;animation:up .8s var(--ease) .1s both}
+.hero-title em{font-style:italic;background:linear-gradient(135deg,var(--a2),#E8437A);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{font-size:1.08rem;color:var(--t2);max-width:520px;margin:0 auto 2.5rem;font-weight:300;animation:up .8s var(--ease) .18s both}
+.hero-cta{display:flex;align-items:center;justify-content:center;gap:1rem;margin-bottom:4rem;animation:up .8s var(--ease) .26s both}
+@keyframes up{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+
+.stats{display:flex;justify-content:center;gap:1.5rem;flex-wrap:wrap;animation:up .8s var(--ease) .34s both}
+.stat{padding:1.1rem 2rem;background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius);text-align:center;backdrop-filter:blur(20px)}
+.stat-n{font-family:var(--ff-display);font-size:1.9rem;font-weight:800;color:var(--a2)}
+.stat-l{font-size:.75rem;color:var(--t3);margin-top:.1rem;font-weight:500}
+
+.role-cards{position:relative;z-index:5;display:flex;justify-content:center;gap:1.25rem;padding:3rem 4rem 5rem;flex-wrap:wrap;animation:up .8s var(--ease) .42s both}
+.role-card{flex:1;min-width:220px;max-width:260px;padding:2rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--rlg);cursor:pointer;transition:.3s var(--ease);position:relative;overflow:hidden}
+.role-card::after{content:'';position:absolute;inset:0;opacity:0;transition:.3s;background:linear-gradient(135deg,transparent,rgba(91,107,248,.06))}
+.role-card:hover{transform:translateY(-6px);border-color:var(--accent);box-shadow:0 16px 50px var(--aglow)}
+.role-card:hover::after{opacity:1}
+.role-card.featured{border-color:var(--accent);background:linear-gradient(135deg,var(--surface),rgba(91,107,248,.09));box-shadow:0 8px 36px var(--aglow)}
+.rc-icon{font-size:2.4rem;margin-bottom:.85rem}
+.role-card h3{font-family:var(--ff-display);font-size:1.15rem;font-weight:700;margin-bottom:.4rem}
+.role-card p{font-size:.82rem;color:var(--t2)}
+.rc-arrow{position:absolute;top:1.4rem;right:1.4rem;font-size:1.1rem;color:var(--t3);transition:.3s var(--ease)}
+.role-card:hover .rc-arrow{color:var(--a2);transform:translate(2px,-2px)}
+
+/* ══════════════════════════════════════════
+   AUTH
+══════════════════════════════════════════ */
+#pg-login,#pg-register{min-height:100vh}
+.auth-wrap{display:grid;grid-template-columns:1fr 1fr;min-height:100vh}
+.auth-left{position:relative;background:linear-gradient(145deg,#10131A,#161924);display:flex;flex-direction:column;padding:2.2rem 3rem;overflow:hidden}
+.auth-left.green-theme .ac1{background:var(--green)}
+.auth-left.green-theme .ac2{background:#3DCC9A}
+.auth-brand{font-family:var(--ff-display);font-size:1.2rem;font-weight:800;display:flex;align-items:center;gap:.5rem;cursor:pointer;position:relative;z-index:2}
+.auth-art{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:3rem}
+.ac{position:absolute;border-radius:50%;filter:blur(90px)}
+.ac1{width:320px;height:320px;background:var(--accent);opacity:.25;bottom:-60px;right:-60px}
+.ac2{width:220px;height:220px;background:#E8437A;opacity:.18;top:18%;left:-60px}
+.ac3{width:160px;height:160px;background:#FF8C42;opacity:.13;top:-30px;right:25%}
+.auth-headline{position:relative;z-index:2}
+.auth-headline h2{font-family:var(--ff-display);font-size:2.4rem;font-weight:800;margin-bottom:.7rem;line-height:1.15}
+.auth-headline p{color:var(--t2);font-size:.95rem;max-width:280px}
+.auth-right{display:flex;align-items:center;justify-content:center;padding:2.5rem 2rem;background:var(--bg);overflow-y:auto}
+.auth-form{width:100%;max-width:420px}
+
+.rtabs{display:flex;background:var(--s2);border-radius:var(--rsm);padding:4px;margin-bottom:1.6rem;gap:2px}
+.rtab{flex:1;padding:.48rem;border:none;background:transparent;color:var(--t3);border-radius:6px;cursor:pointer;font-size:.82rem;font-weight:600;font-family:var(--ff-body);transition:.15s}
+.rtab.active{background:var(--accent);color:#fff}
+
+.form-title{font-family:var(--ff-display);font-size:1.7rem;font-weight:800;margin-bottom:.3rem}
+.form-sub{color:var(--t2);margin-bottom:1.6rem;font-size:.88rem}
+.fg{margin-bottom:1rem}
+.fg label{display:block;font-size:.78rem;font-weight:600;color:var(--t2);margin-bottom:.38rem;letter-spacing:.02em}
+.fi{width:100%;padding:.72rem .95rem;background:var(--s2);border:1px solid var(--border);border-radius:var(--rsm);color:var(--text);font-family:var(--ff-body);font-size:.88rem;transition:.15s;outline:none;appearance:none}
+.fi:focus{border-color:var(--accent);background:var(--s3);box-shadow:0 0 0 3px var(--aglow)}
+.fi::placeholder{color:var(--t3)}
+.fi option{background:var(--s2)}
+textarea.fi{resize:vertical;min-height:76px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:.85rem}
+.iw{position:relative}
+.eye{position:absolute;right:.75rem;top:50%;transform:translateY(-50%);cursor:pointer;opacity:.45;font-size:.95rem;transition:.15s;user-select:none}
+.eye:hover{opacity:.9}
+.fcheck{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.1rem;font-size:.82rem;color:var(--t2)}
+.ffoot{text-align:center;margin-top:1.1rem;font-size:.82rem;color:var(--t2)}
+.demo-box{margin-top:1.1rem;padding:.85rem 1rem;background:rgba(91,107,248,.08);border:1px solid rgba(91,107,248,.15);border-radius:var(--rsm);font-size:.74rem;color:var(--t3);line-height:1.9}
+.demo-box strong{color:var(--a2)}
+
+/* ══════════════════════════════════════════
+   BUTTONS
+══════════════════════════════════════════ */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;border:none;cursor:pointer;font-family:var(--ff-body);font-weight:600;transition:.22s var(--ease)}
+.btn-p{padding:.75rem 1.75rem;background:var(--accent);color:#fff;border-radius:99px;font-size:.92rem;box-shadow:0 4px 18px var(--aglow)}
+.btn-p:hover{background:var(--a2);transform:translateY(-2px);box-shadow:0 8px 28px var(--aglow)}
+.btn-p.full{width:100%;border-radius:var(--rsm)}
+.btn-p.sm{padding:.52rem 1.2rem;font-size:.82rem;border-radius:var(--rsm)}
+.btn-p.green{background:var(--green);box-shadow:0 4px 18px var(--gglow)}
+.btn-p.green:hover{background:#00E5C0}
+.btn-p.red{background:var(--red);box-shadow:0 4px 18px var(--rglow)}
+.btn-ghost{padding:.65rem 1.4rem;background:transparent;color:var(--t2);border:1px solid var(--border2);border-radius:99px;font-size:.88rem}
+.btn-ghost:hover{color:var(--text);background:var(--s2)}
+.btn-outline{padding:.65rem 1.4rem;background:transparent;color:var(--a2);border:1px solid var(--accent);border-radius:99px;font-size:.88rem}
+.btn-outline:hover{background:var(--aglow)}
+.btn-txt{background:none;border:none;color:var(--t2);font-family:var(--ff-body);font-size:.88rem;cursor:pointer;padding:.4rem}
+.btn-txt:hover{color:var(--text)}
+.la{color:var(--a2);text-decoration:none;font-weight:600;cursor:pointer}
+.la:hover{text-decoration:underline}
+
+/* action mini-buttons */
+.act-btn{padding:.32rem .82rem;border-radius:6px;font-size:.76rem;font-weight:700;cursor:pointer;font-family:var(--ff-body);transition:.15s;border:1px solid}
+.ab-g{background:rgba(0,201,167,.13);color:var(--green);border-color:rgba(0,201,167,.28)}
+.ab-g:hover{background:rgba(0,201,167,.22)}
+.ab-r{background:rgba(255,94,126,.1);color:var(--red);border-color:rgba(255,94,126,.22)}
+.ab-r:hover{background:rgba(255,94,126,.18)}
+.ab-b{background:rgba(91,107,248,.1);color:var(--a2);border-color:rgba(91,107,248,.22)}
+.ab-b:hover{background:rgba(91,107,248,.18)}
+
+/* ══════════════════════════════════════════
+   DASHBOARD LAYOUT
+══════════════════════════════════════════ */
+.dash-page{display:none!important;min-height:100vh}
+.dash-page.active{display:grid!important;grid-template-columns:230px 1fr}
+
+.sidebar{background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:1.35rem .9rem;position:sticky;top:0;height:100vh;overflow-y:auto}
+.sb-brand{display:flex;align-items:center;gap:.5rem;font-family:var(--ff-display);font-size:1.05rem;font-weight:800;padding:.4rem .75rem;margin-bottom:1.4rem}
+.sb-nav{flex:1;display:flex;flex-direction:column;gap:3px}
+.ni{display:flex;align-items:center;gap:.6rem;padding:.62rem .82rem;background:transparent;border:none;border-radius:var(--rsm);color:var(--t2);font-family:var(--ff-body);font-size:.84rem;font-weight:500;cursor:pointer;text-align:left;width:100%;transition:.14s;position:relative}
+.ni:hover{background:var(--s2);color:var(--text)}
+.ni.active{background:rgba(91,107,248,.14);color:var(--a2);font-weight:600}
+.ni.active.green-ni{background:rgba(0,201,167,.11);color:var(--green)}
+.ni.active.red-ni{background:rgba(255,94,126,.1);color:var(--red)}
+.ni-icon{font-size:.95rem;opacity:.75;width:18px;text-align:center}
+.badge{margin-left:auto;background:var(--red);color:#fff;font-size:.67rem;font-weight:700;padding:.12rem .42rem;border-radius:99px}
+.sb-logout{display:flex;align-items:center;gap:.5rem;padding:.6rem .82rem;background:transparent;border:1px solid rgba(255,94,126,.2);border-radius:var(--rsm);color:var(--red);font-family:var(--ff-body);font-size:.82rem;cursor:pointer;transition:.15s;width:100%;margin-top:.5rem}
+.sb-logout:hover{background:rgba(255,94,126,.08)}
+
+.dmain{padding:1.8rem 2.2rem;background:var(--bg);overflow-y:auto;max-height:100vh}
+.dtab{display:none;animation:fadeIn .28s var(--ease)}
+.dtab.active{display:block}
+
+.dhead{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.75rem}
+.dtitle{font-family:var(--ff-display);font-size:1.65rem;font-weight:800}
+.dtitle em{font-style:italic;color:var(--a2)}
+.dtitle.green-title em{color:var(--green)}
+.dsub{color:var(--t2);font-size:.84rem;margin-top:.22rem}
+
+/* Metrics */
+.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:.9rem;margin-bottom:1.75rem}
+.mcard{display:flex;align-items:center;gap:.9rem;padding:1.15rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);transition:.22s var(--ease)}
+.mcard:hover{border-color:var(--border2);transform:translateY(-2px)}
+.micon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.15rem;flex-shrink:0}
+.mnum{font-family:var(--ff-display);font-size:1.55rem;font-weight:800;line-height:1}
+.mlbl{font-size:.74rem;color:var(--t2);margin-top:.18rem}
+
+/* Cards */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.4rem}
+.card-title{font-family:var(--ff-display);font-size:.74rem;font-weight:700;margin-bottom:1.1rem;color:var(--t2);text-transform:uppercase;letter-spacing:.06em}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem}
+
+/* Appointment items */
+.ai{display:flex;align-items:center;gap:.9rem;padding:.9rem;border-radius:var(--rsm);border:1px solid var(--border);background:var(--s2);margin-bottom:.65rem;transition:.14s}
+.ai:hover{border-color:var(--border2)}
+.ai:last-child{margin-bottom:0}
+.av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--ff-display);font-weight:700;font-size:.82rem;flex-shrink:0}
+.ai-info{flex:1;min-width:0}
+.ai-name{font-weight:600;font-size:.88rem}
+.ai-meta{font-size:.74rem;color:var(--t2);margin-top:.08rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ai-actions{display:flex;gap:.4rem;flex-shrink:0;align-items:center}
+
+/* Status badges */
+.sb{display:inline-block;padding:.18rem .62rem;border-radius:99px;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+.sb-p{background:rgba(245,166,35,.14);color:var(--gold)}
+.sb-a{background:rgba(0,201,167,.13);color:var(--green)}
+.sb-c{background:rgba(255,94,126,.11);color:var(--red)}
+
+/* Filter tabs */
+.ftabs{display:flex;gap:.45rem;margin-bottom:1.1rem;flex-wrap:wrap}
+.ft{padding:.42rem .95rem;border:1px solid var(--border);background:transparent;color:var(--t2);border-radius:99px;font-size:.78rem;cursor:pointer;transition:.14s;font-family:var(--ff-body)}
+.ft.active,.ft:hover{border-color:var(--accent);color:var(--a2);background:var(--aglow)}
+.alist{display:flex;flex-direction:column}
+
+/* Search */
+.srch-wrap{display:flex;gap:.85rem;margin-bottom:1.75rem}
+.srch{flex:1;padding:.75rem 1.2rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-family:var(--ff-body);font-size:.9rem;outline:none;transition:.15s}
+.srch:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--aglow)}
+.srch::placeholder{color:var(--t3)}
+.sel-filter{padding:.75rem .95rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-family:var(--ff-body);font-size:.84rem;outline:none;min-width:175px;cursor:pointer;appearance:none}
+.sel-filter option{background:var(--s2)}
+
+/* Teacher cards */
+.tcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(268px,1fr));gap:1.1rem}
+.tcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.4rem;transition:.28s var(--ease)}
+.tcard:hover{border-color:var(--green);transform:translateY(-3px);box-shadow:0 8px 28px var(--gglow)}
+.tcard-hdr{display:flex;align-items:flex-start;gap:.9rem;margin-bottom:.9rem}
+.tav{width:50px;height:50px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:var(--ff-display);font-weight:800;font-size:1.1rem;flex-shrink:0;color:#fff}
+.tcard-name{font-family:var(--ff-display);font-weight:700;font-size:.98rem}
+.tcard-dept{font-size:.75rem;color:var(--t2);margin-top:.18rem}
+.tcard-sub{display:inline-block;padding:.22rem .72rem;background:rgba(0,201,167,.1);color:var(--green);border-radius:99px;font-size:.72rem;font-weight:600;margin-bottom:.85rem}
+.tcard-office{font-size:.76rem;color:var(--t2);margin-bottom:1.1rem}
+
+/* Messaging */
+.msg-wrap{display:grid;grid-template-columns:268px 1fr;height:calc(100vh - 170px);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.msg-list{border-right:1px solid var(--border);overflow-y:auto}
+.mi{display:flex;align-items:center;gap:.8rem;padding:.95rem 1rem;cursor:pointer;border-bottom:1px solid var(--border);transition:.13s}
+.mi:hover,.mi.active{background:var(--s2)}
+.mi-av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.82rem;font-weight:700;flex-shrink:0}
+.mi-info{flex:1;min-width:0}
+.mi-name{font-size:.84rem;font-weight:500}
+.mi-prev{font-size:.74rem;color:var(--t3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mi-time{font-size:.67rem;color:var(--t3);flex-shrink:0}
+.msg-panel{display:flex;flex-direction:column}
+.msg-ph{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;color:var(--t3);font-size:2.8rem}
+.msg-ph p{font-size:.88rem;font-family:var(--ff-body)}
+.msg-chat-hdr{padding:1rem 1.2rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.7rem}
+.msg-chat-hdr strong{font-weight:600;font-size:.92rem}
+.msg-chat-hdr span{font-size:.75rem;color:var(--t3)}
+.msg-body{flex:1;overflow-y:auto;padding:1.1rem;display:flex;flex-direction:column;gap:.65rem}
+.mb{max-width:65%;padding:.65rem .95rem;border-radius:12px;font-size:.84rem;line-height:1.5}
+.mb.sent{align-self:flex-end;background:var(--accent);color:#fff;border-radius:12px 12px 3px 12px}
+.mb.recv{align-self:flex-start;background:var(--s3);color:var(--text);border-radius:12px 12px 12px 3px}
+.mb-t{font-size:.62rem;opacity:.55;margin-top:.2rem;text-align:right}
+.msg-compose{display:flex;gap:.65rem;padding:.9rem 1.1rem;border-top:1px solid var(--border)}
+.msg-input{flex:1;padding:.65rem .95rem;background:var(--s2);border:1px solid var(--border);border-radius:99px;color:var(--text);font-family:var(--ff-body);font-size:.84rem;outline:none}
+.msg-input:focus{border-color:var(--accent)}
+.msg-send{width:36px;height:36px;border-radius:50%;background:var(--accent);border:none;color:#fff;font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s;flex-shrink:0}
+.msg-send:hover{background:var(--a2);transform:scale(1.07)}
+
+/* Slots */
+.slot-item{display:flex;align-items:center;justify-content:space-between;padding:.8rem .95rem;background:var(--s2);border:1px solid var(--border);border-radius:var(--rsm);margin-bottom:.55rem}
+.slot-t{font-weight:600;font-size:.88rem}
+.slot-d{font-size:.74rem;color:var(--t2);margin-top:.08rem}
+
+/* Admin table */
+.tbl-wrap{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:.84rem}
+.tbl th{padding:.7rem .95rem;text-align:left;font-size:.71rem;text-transform:uppercase;letter-spacing:.06em;color:var(--t3);font-weight:600;border-bottom:1px solid var(--border);white-space:nowrap}
+.tbl td{padding:.9rem .95rem;border-bottom:1px solid var(--border);vertical-align:middle}
+.tbl tbody tr:hover{background:var(--s2)}
+.tbl td.acts{display:flex;gap:.4rem;align-items:center}
+
+/* Activity */
+.act-list{display:flex;flex-direction:column;gap:.7rem}
+.act-i{display:flex;align-items:flex-start;gap:.8rem;font-size:.82rem}
+.act-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);margin-top:.5rem;flex-shrink:0}
+.act-txt{color:var(--t2)}
+.act-tm{font-size:.72rem;color:var(--t3);margin-top:.12rem}
+.dept-row{display:flex;align-items:center;gap:.7rem;margin-bottom:.85rem;font-size:.79rem}
+.dept-lbl{width:155px;color:var(--t2);flex-shrink:0;font-size:.77rem}
+.dept-trk{flex:1;height:5px;background:var(--s3);border-radius:99px;overflow:hidden}
+.dept-bar{height:100%;background:linear-gradient(90deg,var(--accent),var(--a2));border-radius:99px;transition:width 1.2s var(--ease)}
+.dept-cnt{width:22px;text-align:right;font-weight:700}
+
+/* Pending reg */
+.preg{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.1rem 1.3rem;margin-bottom:.85rem;display:flex;align-items:center;gap:1.1rem}
+.preg-av{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#E8437A);display:flex;align-items:center;justify-content:center;font-family:var(--ff-display);font-weight:800;color:#fff;flex-shrink:0;font-size:.92rem}
+.preg-info{flex:1}
+.preg-info strong{display:block;font-weight:600;font-size:.92rem}
+.preg-info span{font-size:.76rem;color:var(--t2)}
+.preg-acts{display:flex;gap:.5rem}
+
+/* ══════════════════════════════════════════
+   MODALS
+══════════════════════════════════════════ */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;z-index:1000;backdrop-filter:blur(6px);padding:1rem}
+.overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:var(--rlg);width:100%;max-width:510px;max-height:90vh;overflow-y:auto;box-shadow:var(--shadowlg);animation:modin .3s var(--ease)}
+@keyframes modin{from{opacity:0;transform:scale(.9) translateY(20px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal-hdr{display:flex;justify-content:space-between;align-items:center;padding:1.4rem;border-bottom:1px solid var(--border)}
+.modal-hdr h3{font-family:var(--ff-display);font-size:1.05rem;font-weight:700}
+.modal-x{background:var(--s2);border:1px solid var(--border);color:var(--t2);width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:.85rem;display:flex;align-items:center;justify-content:center;transition:.14s}
+.modal-x:hover{background:var(--s3);color:var(--text)}
+.modal-body{padding:1.4rem}
+.modal-foot{padding:.95rem 1.4rem;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:.65rem}
+.t-mini{display:flex;align-items:center;gap:.9rem;padding:.9rem;background:rgba(0,201,167,.07);border:1px solid rgba(0,201,167,.18);border-radius:var(--rsm);margin-bottom:1.1rem}
+
+/* ══════════════════════════════════════════
+   TOAST
+══════════════════════════════════════════ */
+.toast{position:fixed;bottom:1.8rem;right:1.8rem;padding:.85rem 1.3rem;background:var(--s3);border:1px solid var(--border2);border-radius:var(--radius);font-size:.84rem;font-weight:500;z-index:9999;box-shadow:var(--shadow);opacity:0;transform:translateY(10px);transition:all .3s var(--ease);pointer-events:none;max-width:310px}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.ok{border-color:rgba(0,201,167,.4);background:rgba(0,201,167,.09);color:var(--green)}
+.toast.err{border-color:rgba(255,94,126,.4);background:rgba(255,94,126,.09);color:var(--red)}
+.toast.info{border-color:rgba(91,107,248,.4);background:rgba(91,107,248,.09);color:var(--a2)}
+
+/* empty state */
+.empty{text-align:center;padding:2.5rem;color:var(--t3);font-size:.85rem}
+
+/* ══════════════════════════════════════════
+   RESPONSIVE
+══════════════════════════════════════════ */
+@media(max-width:1024px){
+  .mgrid{grid-template-columns:repeat(2,1fr)}
+  .sgrid{grid-template-columns:1fr}
+  .auth-wrap{grid-template-columns:1fr}
+  .auth-left{display:none}
+}
+@media(max-width:768px){
+  .topnav{padding:1rem 1.4rem}
+  .topnav-links .btn-ghost{display:none}
+  .hero{padding:4rem 1.4rem 2.5rem}
+  .role-cards{padding:2rem 1.4rem 3.5rem}
+  .stats{gap:.85rem}
+  .dash-page.active{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .dmain{padding:1.1rem}
+  .msg-wrap{grid-template-columns:1fr;height:auto}
+  .msg-list{height:220px}
+  .tcgrid{grid-template-columns:1fr}
+  .mgrid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ╔══════════════════════════════════════╗
+     ║          LANDING PAGE               ║
+     ╚══════════════════════════════════════╝ -->
+<div id="pg-land" class="page active">
+  <div class="land-bg">
+    <div class="grid"></div>
+    <div class="orb o1"></div>
+    <div class="orb o2"></div>
+    <div class="orb o3"></div>
+  </div>
+
+  <nav class="topnav">
+    <div class="brand" onclick="goLand()">
+      <span class="brand-icon">◈</span>
+      <span>EduBook</span>
+    </div>
+    <div class="topnav-links">
+      <button class="btn btn-ghost" onclick="goLogin('student')">Student</button>
+      <button class="btn btn-ghost" onclick="goLogin('teacher')">Teacher</button>
+      <button class="btn btn-outline" onclick="goLogin('admin')">Admin</button>
+    </div>
+  </nav>
+
+  <div class="hero">
+    <div class="hero-pill">🎓 Smart Academic Scheduling</div>
+    <h1 class="hero-title">Connect.<br><em>Schedule.</em><br>Learn Better.</h1>
+    <p class="hero-sub">Eliminate wait times. Book faculty appointments remotely. Streamline academic communication for every student and teacher.</p>
+    <div class="hero-cta">
+      <button class="btn btn-p" onclick="showPage('pg-register')" style="font-size:1rem;padding:.9rem 2.1rem">Get Started →</button>
+      <button class="btn btn-txt" onclick="goLogin('student')">Already have an account?</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="stat-n">94%</div><div class="stat-l">Reduced Wait Time</div></div>
+      <div class="stat"><div class="stat-n">3×</div><div class="stat-l">Faster Scheduling</div></div>
+      <div class="stat"><div class="stat-n">24/7</div><div class="stat-l">Remote Booking</div></div>
+    </div>
+  </div>
+
+  <div class="role-cards">
+    <div class="role-card" onclick="goLogin('student')">
+      <div class="rc-icon">🎓</div>
+      <h3>Student</h3>
+      <p>Search faculty, book slots, send messages</p>
+      <span class="rc-arrow">↗</span>
+    </div>
+    <div class="role-card featured" onclick="goLogin('teacher')">
+      <div class="rc-icon">👨‍🏫</div>
+      <h3>Teacher</h3>
+      <p>Manage schedule, approve appointments</p>
+      <span class="rc-arrow">↗</span>
+    </div>
+    <div class="role-card" onclick="goLogin('admin')">
+      <div class="rc-icon">⚙️</div>
+      <h3>Admin</h3>
+      <p>Oversee teachers, students & records</p>
+      <span class="rc-arrow">↗</span>
+    </div>
+  </div>
+</div>
+
+<!-- ╔══════════════════════════════════════╗
+     ║            LOGIN PAGE               ║
+     ╚══════════════════════════════════════╝ -->
+<div id="pg-login" class="page">
+  <div class="auth-wrap">
+    <div class="auth-left" id="auth-left-login">
+      <div class="auth-brand" onclick="goLand()"><span class="brand-icon">◈</span> EduBook</div>
+      <div class="auth-art">
+        <div class="ac ac1"></div><div class="ac ac2"></div><div class="ac ac3"></div>
+        <div class="auth-headline">
+          <h2>Welcome<br>Back</h2>
+          <p>Your appointments, your schedule — all in one place.</p>
+        </div>
+      </div>
+    </div>
+    <div class="auth-right">
+      <div class="auth-form">
+        <div class="rtabs" id="login-tabs">
+          <button class="rtab active" data-role="student" onclick="setRole('student')">Student</button>
+          <button class="rtab" data-role="teacher" onclick="setRole('teacher')">Teacher</button>
+          <button class="rtab" data-role="admin" onclick="setRole('admin')">Admin</button>
+        </div>
+        <h2 class="form-title">Sign In</h2>
+        <p class="form-sub" id="login-sub">Login as Student</p>
+        <div class="fg"><label>Email Address</label><input type="email" id="l-email" class="fi" placeholder="you@example.com"></div>
+        <div class="fg"><label>Password</label>
+          <div class="iw"><input type="password" id="l-pass" class="fi" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"><span class="eye" onclick="tp('l-pass')">👁</span></div>
+        </div>
+        <div class="fcheck"><label style="display:flex;align-items:center;gap:.4rem"><input type="checkbox"> Remember me</label><a class="la" style="font-size:.8rem">Forgot password?</a></div>
+        <button class="btn btn-p full" onclick="doLogin()">Sign In</button>
+        <p class="ffoot">No account? <a class="la" onclick="showPage('pg-register')">Register here</a></p>
+        <div class="demo-box"><strong>Demo Credentials:</strong><br>Student: student@demo.com / pass123<br>Teacher: teacher@demo.com / pass123<br>Admin: admin@demo.com / pass123</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ╔══════════════════════════════════════╗
+     ║          REGISTER PAGE              ║
+     ╚══════════════════════════════════════╝ -->
+<div id="pg-register" class="page">
+  <div class="auth-wrap">
+    <div class="auth-left green-theme">
+      <div class="auth-brand" onclick="goLand()"><span class="brand-icon">◈</span> EduBook</div>
+      <div class="auth-art">
+        <div class="ac ac1"></div><div class="ac ac2"></div><div class="ac ac3"></div>
+        <div class="auth-headline"><h2>Join<br>EduBook</h2><p>Start booking smarter appointments today.</p></div>
+      </div>
+    </div>
+    <div class="auth-right">
+      <div class="auth-form">
+        <h2 class="form-title">Create Account</h2>
+        <p class="form-sub">Student Registration (pending admin approval)</p>
+        <div class="frow">
+          <div class="fg"><label>First Name</label><input type="text" id="r-fn" class="fi" placeholder="John"></div>
+          <div class="fg"><label>Last Name</label><input type="text" id="r-ln" class="fi" placeholder="Doe"></div>
+        </div>
+        <div class="fg"><label>Student ID</label><input type="text" id="r-sid" class="fi" placeholder="STU-2024-001"></div>
+        <div class="fg"><label>Email Address</label><input type="email" id="r-email" class="fi" placeholder="you@university.edu"></div>
+        <div class="fg"><label>Department</label>
+          <select id="r-dept" class="fi"><option value="">Select Department</option><option>Computer Science</option><option>Mathematics</option><option>Physics</option><option>Chemistry</option><option>Biology</option><option>Engineering</option><option>Business Administration</option></select>
+        </div>
+        <div class="fg"><label>Password</label><input type="password" id="r-pass" class="fi" placeholder="Min. 8 characters"></div>
+        <div class="fg"><label>Confirm Password</label><input type="password" id="r-cp" class="fi" placeholder="Repeat password"></div>
+        <button class="btn btn-p green full" onclick="doRegister()">Create Account</button>
+        <p class="ffoot">Already registered? <a class="la" onclick="goLogin('student')">Sign in</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ╔══════════════════════════════════════╗
+     ║        STUDENT DASHBOARD           ║
+     ╚══════════════════════════════════════╝ -->
+<div id="pg-student" class="dash-page">
+  <aside class="sidebar">
+    <div class="sb-brand"><span class="brand-icon" style="color:var(--a2)">◈</span> EduBook</div>
+    <nav class="sb-nav">
+      <button class="ni active" onclick="sTab('dashboard',this)"><span class="ni-icon">⊞</span> Dashboard</button>
+      <button class="ni" onclick="sTab('search',this)"><span class="ni-icon">⊕</span> Find Teachers</button>
+      <button class="ni" onclick="sTab('appointments',this)"><span class="ni-icon">◷</span> My Appointments</button>
+      <button class="ni" onclick="sTab('messages',this)"><span class="ni-icon">◻</span> Messages<span class="badge" id="s-msg-badge">2</span></button>
+    </nav>
+    <button class="sb-logout" onclick="doLogout()">⏻ Sign Out</button>
+  </aside>
+  <main class="dmain">
+
+    <!-- Dashboard -->
+    <div class="dtab active" id="s-tab-dashboard">
+      <div class="dhead">
+        <div><h1 class="dtitle">Good morning, <em id="s-name">Alex</em> 👋</h1><p class="dsub">Here's what's happening with your appointments</p></div>
+        <button class="btn btn-p sm" onclick="sTab('search',null)">+ Book</button>
+      </div>
+      <div class="mgrid">
+        <div class="mcard"><div class="micon" style="background:#E8F5FF">📅</div><div><p class="mnum" id="s-m-total">3</p><p class="mlbl">Total Appointments</p></div></div>
+        <div class="mcard"><div class="micon" style="background:#E8FFF7">✅</div><div><p class="mnum" id="s-m-approved">2</p><p class="mlbl">Approved</p></div></div>
+        <div class="mcard"><div class="micon" style="background:#FFFBEB">⏳</div><div><p class="mnum" id="s-m-pending">1</p><p class="mlbl">Pending</p></div></div>
+        <div class="mcard"><div class="micon" style="background:#FFF5F5">💬</div><div><p class="mnum">2</p><p class="mlbl">New Messages</p></div></div>
+      </div>
+      <div class="sgrid">
+        <div class="card"><div class="card-title">Upcoming Appointments</div><div id="s-upcoming"></div></div>
+        <div class="card"><div class="card-title">Recent Messages</div><div id="s-recent-msg"></div></div>
+      </div>
+    </div>
+
+    <!-- Search / Find Teachers -->
+    <div class="dtab" id="s-tab-search">
+      <div class="dhead"><div><h1 class="dtitle">Find Teachers</h1><p class="dsub">Search and book appointments with faculty</p></div></div>
+      <div class="srch-wrap">
+        <input type="text" id="srch-inp" class="srch" placeholder="Search by name, subject, or department…" oninput="filterTeachers()">
+        <select id="srch-dept" class="sel-filter" onchange="filterTeachers()">
+          <option value="">All Departments</option>
+          <option>Computer Science</option><option>Mathematics</option><option>Physics</option><option>Engineering</option><option>Business Administration</option>
+        </select>
+      </div>
+      <div class="tcgrid" id="tc-grid"></div>
+    </div>
+
+    <!-- My Appointments -->
+    <div class="dtab" id="s-tab-appointments">
+      <div class="dhead"><h1 class="dtitle">My Appointments</h1></div>
+      <div class="ftabs">
+        <button class="ft active" onclick="sApptFilter(this,'all')">All</button>
+        <button class="ft" onclick="sApptFilter(this,'pending')">Pending</button>
+        <button class="ft" onclick="sApptFilter(this,'approved')">Approved</button>
+        <button class="ft" onclick="sApptFilter(this,'cancelled')">Cancelled</button>
+      </div>
+      <div class="alist" id="s-appt-list"></div>
+    </div>
+
+    <!-- Messages -->
+    <div class="dtab" id="s-tab-messages">
+      <div class="dhead"><h1 class="dtitle">Messages</h1></div>
+      <div class="msg-wrap">
+        <div class="msg-list" id="s-msg-list"></div>
+        <div class="msg-panel" id="s-msg-panel"><div class="msg-ph"><span>💬</span><p>Select a conversation</p></div></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ╔══════════════════════════════════════╗
+     ║        TEACHER DASHBOARD           ║
+     ╚══════════════════════════════════════╝ -->
+<div id="pg-teacher" class="dash-page">
+  <aside class="sidebar">
+    <div class="sb-brand"><span class="brand-icon" style="color:var(--green)">◈</span> EduBook</div>
+    <nav class="sb-nav">
+      <button class="ni active green-ni" onclick="tTab('dashboard',this)"><span class="ni-icon">⊞</span> Dashboard</button>
+      <button class="ni" onclick="tTab('schedule',this)"><span class="ni-icon">◫</span> My Schedule</button>
+      <button class="ni" onclick="tTab('appointments',this)"><span class="ni-icon">◷</span> Appointments</button>
+      <button class="ni" onclick="tTab('messages',this)"><span class="ni-icon">◻</span> Messages<span class="badge" id="t-msg-badge">3</span></button>
+    </nav>
+    <button class="sb-logout" onclick="doLogout()">⏻ Sign Out</button>
+  </aside>
+  <main class="dmain">
+
+    <!-- Dashboard -->
+    <div class="dtab active" id="t-tab-dashboard">
+      <div class="dhead">
+        <div><h1 class="dtitle green-title">Welcome, <em id="t-name">Dr. Mitchell</em> 👋</h1><p class="dsub">Manage your appointments and student interactions</p></div>
+        <button class="btn btn-p green sm" onclick="tTab('schedule',null)">+ Add Slot</button>
+      </div>
+      <div class="mgrid">
+        <div class="mcard"><div class="micon" style="background:#F5F0FF">📬</div><div><p class="mnum" id="t-m-pending">4</p><p class="mlbl">Pending Requests</p></div></div>
+        <div class="mcard"><div class="micon" style="background:#E8FFF7">✅</div><div><p class="mnum" id="t-m-approved">7</p><p class="mlbl">Confirmed</p></div></div>
+        <div class="mcard"><div class="micon" style="background:#E8F5FF">👥</div><div><p class="mnum">12</p><p class="mlbl">Total Students</p></div></div>
+        <div class="mcard"><div class="micon" style="background:#FFF5F5">💬</div><div><p class="mnum">3</p><p class="mlbl">New Messages</p></div></div>
+      </div>
+      <div class="sgrid">
+        <div class="card"><div class="card-title">Pending Approvals</div><div id="t-pending-list"></div></div>
+        <div class="card"><div class="card-title">Today's Schedule</div><div id="t-today"></div></div>
+      </div>
+    </div>
+
+    <!-- Schedule -->
+    <div class="dtab" id="t-tab-schedule">
+      <div class="dhead"><h1 class="dtitle">My Schedule</h1></div>
+      <div class="card">
+        <div class="card-title">Add Available Slot</div>
+        <div class="frow">
+          <div class="fg"><label>Date</label><input type="date" id="sl-date" class="fi"></div>
+          <div class="fg"><label>Start Time</label><input type="time" id="sl-start" class="fi" value="09:00"></div>
+          <div class="fg"><label>End Time</label><input type="time" id="sl-end" class="fi" value="09:30"></div>
+        </div>
+        <div class="fg"><label>Notes (optional)</label><input type="text" id="sl-notes" class="fi" placeholder="e.g. Project discussion only"></div>
+        <button class="btn btn-p green sm" onclick="addSlot()">Add Slot</button>
+      </div>
+      <div class="card" style="margin-top:1.3rem">
+        <div class="card-title">Available Slots</div>
+        <div id="t-slots"></div>
+      </div>
+    </div>
+
+    <!-- Appointments -->
+    <div class="dtab" id="t-tab-appointments">
+      <div class="dhead"><h1 class="dtitle">All Appointments</h1></div>
+      <div class="ftabs">
+        <button class="ft active" onclick="tApptFilter(this,'all')">All</button>
+        <button class="ft" onclick="tApptFilter(this,'pending')">Pending</button>
+        <button class="ft" onclick="tApptFilter(this,'approved')">Approved</button>
+        <button class="ft" onclick="tApptFilter(this,'cancelled')">Cancelled</button>
+      </div>
+      <div class="alist" id="t-appt-list"></div>
+    </div>
+
+    <!-- Messages -->
+    <div class="dtab" id="t-tab-messages">
+      <div class="dhead"><h1 class="dtitle">Messages</h1></div>
+      <div class="msg-wrap">
+        <div class="msg-list" id="t-msg-list"></div>
+        <div class="msg-panel" id="t-msg-panel"><div class="msg-ph"><span>💬</span><p>Select a conversation</p></div></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ╔══════════════════════════════════════╗
+     ║         ADMIN DASHBOARD            ║
+     ╚══════════════════════════════════════╝ -->
+<div id="pg-admin" class="dash-page">
+  <aside class="sidebar">
+    <div class="sb-brand"><span class="brand-icon" style="color:var(--red)">◈</span> EduBook</div>
+    <nav class="sb-nav">
+      <button class="ni active red-ni" onclick="aTab('overview',this)"><span class="ni-icon">⊞</span> Overview</button>
+      <button class="ni" onclick="aTab('teachers',this)"><span class="ni-icon">👨‍🏫</span> Teachers</button>
+      <button class="ni" onclick="aTab('students',this)"><span class="ni-icon">🎓</span> Students</button>
+      <button class="ni" onclick="aTab('approvals',this)"><span class="ni-icon">✔</span> Approvals<span class="badge" id="a-badge">2</span></button>
+    </nav>
+    <button class="sb-logout" onclick="doLogout()">⏻ Sign Out</button>
+  </aside>
+  <main class="dmain">
+
+    <!-- Overview -->
+    <div class="dtab active" id="a-tab-overview">
+      <div class="dhead"><div><h1 class="dtitle">Admin Overview</h1><p class="dsub">System-wide statistics and management</p></div></div>
+      <div class="mgrid">
+        <div class="mcard"><div class="micon" style="background:#E8F5FF">👨‍🏫</div><div><p class="mnum" id="a-m-teachers">5</p><p class="mlbl">Total Teachers</p></div></div>
+        <div class="mcard"><div class="micon" style="background:#E8FFF7">🎓</div><div><p class="mnum" id="a-m-students">24</p><p class="mlbl">Active Students</p></div></div>
+        <div class="mcard"><div class="micon" style="background:#FFFBEB">📅</div><div><p class="mnum">31</p><p class="mlbl">Total Appointments</p></div></div>
+        <div class="mcard"><div class="micon" style="background:#FFF5F5">⏳</div><div><p class="mnum" id="a-m-pending">2</p><p class="mlbl">Pending Registrations</p></div></div>
+      </div>
+      <div class="sgrid">
+        <div class="card"><div class="card-title">Recent Activity</div><div class="act-list" id="a-activity"></div></div>
+        <div class="card"><div class="card-title">Department Breakdown</div><div id="a-depts"></div></div>
+      </div>
+    </div>
+
+    <!-- Teachers -->
+    <div class="dtab" id="a-tab-teachers">
+      <div class="dhead"><h1 class="dtitle">Manage Teachers</h1><button class="btn btn-p red sm" onclick="openTeacherModal()">+ Add Teacher</button></div>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>Name</th><th>Department</th><th>Subject</th><th>Email</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="t-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Students -->
+    <div class="dtab" id="a-tab-students">
+      <div class="dhead"><h1 class="dtitle">Manage Students</h1></div>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>Name</th><th>Student ID</th><th>Department</th><th>Email</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="s-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Approvals -->
+    <div class="dtab" id="a-tab-approvals">
+      <div class="dhead"><h1 class="dtitle">Pending Registrations</h1></div>
+      <div id="a-pending-regs"></div>
+    </div>
+  </main>
+</div>
+
+<!-- ══════════════ MODAL: Book Appointment ══════════════ -->
+<div class="overlay" id="modal-book" onclick="closeModal('modal-book')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-hdr"><h3>Book Appointment</h3><button class="modal-x" onclick="closeModal('modal-book')">✕</button></div>
+    <div class="modal-body">
+      <div class="t-mini" id="book-teacher-info"></div>
+      <div class="fg"><label>Select Available Slot</label><select id="book-slot" class="fi"></select></div>
+      <div class="fg"><label>Purpose of Meeting</label><textarea id="book-purpose" class="fi" rows="3" placeholder="Briefly describe the reason for this appointment…"></textarea></div>
+      <div class="fg"><label>Additional Message (optional)</label><textarea id="book-msg" class="fi" rows="2" placeholder="Any additional notes…"></textarea></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('modal-book')">Cancel</button>
+      <button class="btn btn-p" onclick="confirmBooking()">Confirm Booking</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ MODAL: Add/Edit Teacher ══════════════ -->
+<div class="overlay" id="modal-teacher" onclick="closeModal('modal-teacher')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-hdr"><h3 id="tm-title">Add Teacher</h3><button class="modal-x" onclick="closeModal('modal-teacher')">✕</button></div>
+    <div class="modal-body">
+      <div class="frow">
+        <div class="fg"><label>First Name</label><input type="text" id="tm-fn" class="fi" placeholder="Dr. Jane"></div>
+        <div class="fg"><label>Last Name</label><input type="text" id="tm-ln" class="fi" placeholder="Smith"></div>
+      </div>
+      <div class="fg"><label>Email</label><input type="email" id="tm-email" class="fi" placeholder="jane@university.edu"></div>
+      <div class="fg"><label>Department</label>
+        <select id="tm-dept" class="fi"><option value="">Select Department</option><option>Computer Science</option><option>Mathematics</option><option>Physics</option><option>Engineering</option><option>Business Administration</option></select>
+      </div>
+      <div class="fg"><label>Subject / Specialization</label><input type="text" id="tm-sub" class="fi" placeholder="e.g. Data Structures"></div>
+      <div class="fg"><label>Office Location</label><input type="text" id="tm-office" class="fi" placeholder="e.g. Block A, Room 204"></div>
+      <div class="fg" id="tm-pass-wrap"><label>Temporary Password</label><input type="password" id="tm-pass" class="fi" placeholder="Will be changed on first login"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('modal-teacher')">Cancel</button>
+      <button class="btn btn-p red" onclick="saveTeacher()">Save Teacher</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- ══════════════════════════════════════════════════════════
+     APPLICATION LOGIC
+══════════════════════════════════════════════════════════ -->
+<script>
+/* ─── DATA STORE ─── */
+const DB = {
+  users:[
+    {id:'u1',email:'student@demo.com',password:'pass123',role:'student',firstName:'Alex',lastName:'Johnson',studentId:'STU-2024-001',department:'Computer Science',status:'active'},
+    {id:'u2',email:'teacher@demo.com',password:'pass123',role:'teacher',firstName:'Dr. Sarah',lastName:'Mitchell',department:'Computer Science',subject:'Data Structures & Algorithms',office:'Block A, Room 204',status:'active'},
+    {id:'u3',email:'admin@demo.com',  password:'pass123',role:'admin',  firstName:'Admin',lastName:'User',status:'active'},
+    {id:'u4',email:'pending@demo.com',password:'pass123',role:'student',firstName:'Maria',lastName:'Garcia',studentId:'STU-2024-002',department:'Mathematics',status:'pending'},
+    {id:'u5',email:'pending2@demo.com',password:'pass123',role:'student',firstName:'Tom',lastName:'Wilson',studentId:'STU-2024-003',department:'Physics',status:'pending'},
+  ],
+  teachers:[
+    {id:'t1',firstName:'Dr. Sarah',  lastName:'Mitchell', department:'Computer Science',      subject:'Data Structures & Algorithms',email:'teacher@demo.com',       office:'Block A, Room 204',   status:'active',userId:'u2'},
+    {id:'t2',firstName:'Prof. James',lastName:'Carter',  department:'Mathematics',            subject:'Calculus & Linear Algebra',   email:'j.carter@uni.edu',       office:'Block B, Room 112',   status:'active',userId:'t2u'},
+    {id:'t3',firstName:'Dr. Priya',  lastName:'Sharma',  department:'Physics',                subject:'Quantum Mechanics',           email:'p.sharma@uni.edu',       office:'Science Block, 302',  status:'active',userId:'t3u'},
+    {id:'t4',firstName:'Ms. Elena',  lastName:'Torres',  department:'Engineering',            subject:'Circuit Design & Electronics',email:'e.torres@uni.edu',       office:'Eng. Block, Room 08', status:'active',userId:'t4u'},
+    {id:'t5',firstName:'Dr. Robert', lastName:'Hughes',  department:'Business Administration',subject:'Strategic Management',        email:'r.hughes@uni.edu',       office:'Mgmt Block, 201',     status:'active',userId:'t5u'},
+  ],
+  appointments:[
+    {id:'a1',studentId:'u1',teacherId:'t1',date:'2026-04-18',time:'10:00 AM',purpose:'Assignment help on binary trees',message:'I am stuck on tree traversal',status:'approved',createdAt:'2026-04-12'},
+    {id:'a2',studentId:'u1',teacherId:'t2',date:'2026-04-20',time:'02:00 PM',purpose:'Exam preparation guidance',     message:'Need help with integration',  status:'pending', createdAt:'2026-04-14'},
+    {id:'a3',studentId:'u1',teacherId:'t3',date:'2026-04-10',time:'11:30 AM',purpose:'Project discussion',            message:'',                            status:'cancelled',createdAt:'2026-04-08'},
+    {id:'a4',studentId:'u4',teacherId:'t1',date:'2026-04-19',time:'09:00 AM',purpose:'Course selection advice',       message:'',                            status:'pending', createdAt:'2026-04-13'},
+    {id:'a5',studentId:'u4',teacherId:'t4',date:'2026-04-21',time:'03:00 PM',purpose:'Lab report review',             message:'Need feedback before submit',  status:'approved',createdAt:'2026-04-13'},
+    {id:'a6',studentId:'u5',teacherId:'t1',date:'2026-04-22',time:'10:00 AM',purpose:'Research proposal review',      message:'',                            status:'pending', createdAt:'2026-04-14'},
+    {id:'a7',studentId:'u5',teacherId:'t2',date:'2026-04-17',time:'01:00 PM',purpose:'Internship recommendation',     message:'Please review my resume',     status:'approved',createdAt:'2026-04-11'},
+  ],
+  slots:[
+    {id:'s1',teacherId:'t1',date:'2026-04-18',start:'09:00',end:'09:30',notes:'',          booked:false},
+    {id:'s2',teacherId:'t1',date:'2026-04-18',start:'10:00',end:'10:30',notes:'',          booked:true },
+    {id:'s3',teacherId:'t1',date:'2026-04-19',start:'09:00',end:'09:30',notes:'Projects only',booked:false},
+    {id:'s4',teacherId:'t1',date:'2026-04-20',start:'14:00',end:'14:30',notes:'',          booked:false},
+    {id:'s5',teacherId:'t2',date:'2026-04-18',start:'11:00',end:'11:30',notes:'',          booked:false},
+    {id:'s6',teacherId:'t2',date:'2026-04-20',start:'14:00',end:'14:30',notes:'',          booked:false},
+  ],
+  messages:[
+    {id:'m1',from:'u2',to:'u1',text:'Hi Alex, looking forward to our meeting tomorrow!',  time:'10:30 AM',date:'Today'},
+    {id:'m2',from:'u1',to:'u2',text:'Thank you, Dr. Mitchell! I have prepared my questions.',time:'10:45 AM',date:'Today'},
+    {id:'m3',from:'u2',to:'u1',text:'Great, see you at 10 AM.',                           time:'11:00 AM',date:'Today'},
+    {id:'m4',from:'t2u',to:'u1',text:'Your appointment request has been received.',       time:'09:15 AM',date:'Yesterday'},
+    {id:'m5',from:'u1',to:'t2u',text:'Thank you, Prof. Carter!',                          time:'09:30 AM',date:'Yesterday'},
+  ],
+  _nid:200
+};
+
+let CU=null, loginRole='student', bookingTid=null, editTid=null, activeConvo=null;
+
+/* ─── UTILITIES ─── */
+const $=id=>document.getElementById(id);
+function gid(){return 'id_'+(++DB._nid)}
+function initials(a,b){return((a||'')[0]+(b||'')[0]).toUpperCase()}
+function toast(msg,type='info'){const t=$('toast');t.textContent=msg;t.className=`toast show ${type==='ok'?'ok':type==='err'?'err':'info'}`;setTimeout(()=>t.className='toast',3200)}
+function fmt(d){return new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}
+function openModal(id){$(id).classList.add('open')}
+function closeModal(id){$(id).classList.remove('open')}
+
+/* ─── PAGE NAVIGATION ─── */
+function showPage(id){
+  document.querySelectorAll('.page,.dash-page').forEach(p=>{p.classList.remove('active')});
+  $(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function goLand(){showPage('pg-land')}
+function goLogin(role){setRole(role);showPage('pg-login')}
+function tp(id){const e=$(id);e.type=e.type==='password'?'text':'password'}
+
+/* ─── ROLE TABS ─── */
+function setRole(role){
+  loginRole=role;
+  document.querySelectorAll('.rtab').forEach(t=>t.classList.toggle('active',t.dataset.role===role));
+  const subs={student:'Login as Student',teacher:'Login as Faculty',admin:'Admin Access'};
+  $('login-sub').textContent=subs[role]||'';
+}
+
+/* ─── AUTH ─── */
+function doLogin(){
+  const email=$('l-email').value.trim(), pass=$('l-pass').value;
+  if(!email||!pass){toast('Fill in all fields','err');return}
+  const u=DB.users.find(x=>x.email===email&&x.password===pass);
+  if(!u){toast('Invalid credentials. Use demo accounts!','err');return}
+  if(u.status==='pending'){toast('Account pending admin approval','err');return}
+  if(u.role!==loginRole){toast(`This is a ${u.role} account. Switch role.`,'err');return}
+  CU=u;
+  toast(`Welcome back, ${u.firstName}!`,'ok');
+  if(u.role==='student')loadStudent();
+  else if(u.role==='teacher')loadTeacher();
+  else loadAdmin();
+}
+
+function doRegister(){
+  const fn=$('r-fn').value.trim(),ln=$('r-ln').value.trim(),sid=$('r-sid').value.trim();
+  const email=$('r-email').value.trim(),dept=$('r-dept').value;
+  const pass=$('r-pass').value,cp=$('r-cp').value;
+  if(!fn||!ln||!sid||!email||!dept||!pass){toast('Fill all required fields','err');return}
+  if(pass!==cp){toast('Passwords do not match','err');return}
+  if(pass.length<6){toast('Password min 6 characters','err');return}
+  if(DB.users.find(u=>u.email===email)){toast('Email already registered','err');return}
+  DB.users.push({id:gid(),email,password:pass,role:'student',firstName:fn,lastName:ln,studentId:sid,department:dept,status:'pending'});
+  toast('Registration submitted! Awaiting admin approval.','ok');
+  setTimeout(()=>goLogin('student'),1600);
+}
+
+function doLogout(){CU=null;goLand();toast('Signed out','info')}
+
+/* ─── AVATAR COLORS ─── */
+const COLORS=['linear-gradient(135deg,#5B6BF8,#9B59F3)','linear-gradient(135deg,#00C9A7,#0097A7)','linear-gradient(135deg,#FF5E7E,#E8437A)','linear-gradient(135deg,#F5A623,#FF8C00)','linear-gradient(135deg,#3B82F6,#1D4ED8)'];
+function avatarBg(i){return COLORS[i%COLORS.length]}
+
+/* ════════════════════════════════════════
+   STUDENT DASHBOARD
+════════════════════════════════════════ */
+function loadStudent(){
+  showPage('pg-student');
+  $('s-name').textContent=CU.firstName;
+  const my=DB.appointments.filter(a=>a.studentId===CU.id);
+  $('s-m-total').textContent=my.length;
+  $('s-m-approved').textContent=my.filter(a=>a.status==='approved').length;
+  $('s-m-pending').textContent=my.filter(a=>a.status==='pending').length;
+  renderSUpcoming();renderSRecentMsg();renderTeacherGrid();renderSAppts('all');renderSMsgList();
+}
+
+function sTab(name,btn){
+  // highlight nav
+  document.querySelectorAll('#pg-student .ni').forEach(n=>n.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  else{
+    document.querySelectorAll('#pg-student .ni').forEach(n=>{
+      if(n.textContent.toLowerCase().includes(name.replace('-',' ')))n.classList.add('active');
+    });
+  }
+  document.querySelectorAll('#pg-student .dtab').forEach(t=>t.classList.remove('active'));
+  $(`s-tab-${name}`).classList.add('active');
+}
+
+function renderSUpcoming(){
+  const items=DB.appointments.filter(a=>a.studentId===CU.id&&a.status!=='cancelled').slice(0,3);
+  $('s-upcoming').innerHTML=items.length?items.map(a=>{
+    const t=DB.teachers.find(x=>x.id===a.teacherId);
+    if(!t)return'';
+    return`<div class="ai">
+      <div class="av" style="background:${COLORS[1]};color:#fff">${initials(t.firstName,t.lastName)}</div>
+      <div class="ai-info"><div class="ai-name">${t.firstName} ${t.lastName}</div><div class="ai-meta">${a.date} · ${a.time} · ${a.purpose}</div></div>
+      <span class="sb sb-${a.status[0]}">${a.status}</span>
+    </div>`}).join(''):'<div class="empty">No upcoming appointments</div>';
+}
+
+function renderSRecentMsg(){
+  const msgs=DB.messages.filter(m=>m.to===CU.id||m.from===CU.id).slice(-3);
+  $('s-recent-msg').innerHTML=msgs.length?msgs.map(m=>{
+    const isFrom=m.from===CU.id;
+    const pid=isFrom?m.to:m.from;
+    const p=DB.users.find(u=>u.id===pid)||DB.teachers.find(t=>t.userId===pid);
+    const name=p?`${p.firstName} ${p.lastName}`:'Faculty';
+    return`<div class="ai">
+      <div class="av" style="background:${COLORS[0]};color:#fff;font-size:.8rem">${initials(name.split(' ')[0],name.split(' ')[1]||'')}</div>
+      <div class="ai-info"><div class="ai-name">${name}</div><div class="ai-meta">${isFrom?'You: ':''}${m.text}</div></div>
+      <span style="font-size:.72rem;color:var(--t3)">${m.time}</span>
+    </div>`}).join(''):'<div class="empty">No messages yet</div>';
+}
+
+function renderTeacherGrid(q='',dept=''){
+  const filtered=DB.teachers.filter(t=>{
+    const s=`${t.firstName} ${t.lastName} ${t.subject} ${t.department}`.toLowerCase();
+    return s.includes(q.toLowerCase())&&(!dept||t.department===dept);
+  });
+  $('tc-grid').innerHTML=filtered.length?filtered.map((t,i)=>`
+    <div class="tcard">
+      <div class="tcard-hdr">
+        <div class="tav" style="background:${avatarBg(i)}">${initials(t.firstName,t.lastName)}</div>
+        <div><div class="tcard-name">${t.firstName} ${t.lastName}</div><div class="tcard-dept">${t.department}</div></div>
+      </div>
+      <div class="tcard-sub">${t.subject}</div>
+      <div class="tcard-office">📍 ${t.office}</div>
+      <button class="btn btn-p green" style="width:100%" onclick="openBookModal('${t.id}')">Book Appointment</button>
+    </div>`).join(''):'<div class="empty" style="grid-column:1/-1">No teachers found</div>';
+}
+
+function filterTeachers(){renderTeacherGrid($('srch-inp').value,$('srch-dept').value)}
+
+function renderSAppts(filter){
+  let list=DB.appointments.filter(a=>a.studentId===CU.id);
+  if(filter!=='all')list=list.filter(a=>a.status===filter);
+  $('s-appt-list').innerHTML=list.length?list.map(a=>{
+    const t=DB.teachers.find(x=>x.id===a.teacherId);if(!t)return'';
+    return`<div class="ai">
+      <div class="av" style="background:${COLORS[1]};color:#fff">${initials(t.firstName,t.lastName)}</div>
+      <div class="ai-info"><div class="ai-name">${t.firstName} ${t.lastName}</div><div class="ai-meta">${a.date} · ${a.time} · ${a.purpose}</div></div>
+      <div class="ai-actions">
+        <span class="sb sb-${a.status[0]}">${a.status}</span>
+        ${a.status==='pending'?`<button class="act-btn ab-r" onclick="cancelSAppt('${a.id}')">Cancel</button>`:''}
+      </div>
+    </div>`}).join(''):'<div class="empty">No appointments found</div>';
+}
+
+function cancelSAppt(id){
+  const a=DB.appointments.find(x=>x.id===id);if(a){a.status='cancelled';toast('Appointment cancelled','info');renderSAppts('all');loadStudent()}
+}
+function sApptFilter(btn,f){
+  document.querySelectorAll('#s-tab-appointments .ft').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');renderSAppts(f);
+}
+
+/* Messages */
+function renderSMsgList(){
+  const partners=new Set();
+  DB.messages.forEach(m=>{
+    if(m.from===CU.id)partners.add(m.to);
+    if(m.to===CU.id)partners.add(m.from);
+  });
+  $('s-msg-list').innerHTML=[...partners].map(pid=>{
+    const p=DB.users.find(u=>u.id===pid)||DB.teachers.find(t=>t.userId===pid);
+    if(!p)return'';
+    const name=`${p.firstName} ${p.lastName}`;
+    const last=DB.messages.filter(m=>m.from===pid||m.to===pid).pop();
+    return`<div class="mi" onclick="openConvo('s','${pid}','${name}')">
+      <div class="mi-av" style="background:${COLORS[0]};color:#fff">${initials(p.firstName,p.lastName)}</div>
+      <div class="mi-info"><div class="mi-name">${name}</div><div class="mi-prev">${last?last.text:''}</div></div>
+      <div class="mi-time">${last?last.time:''}</div>
+    </div>`;
+  }).join('')||'<div class="empty">No messages</div>';
+}
+
+/* ════════════════════════════════════════
+   BOOKING
+════════════════════════════════════════ */
+function openBookModal(tid){
+  bookingTid=tid;
+  const t=DB.teachers.find(x=>x.id===tid);if(!t)return;
+  const i=DB.teachers.indexOf(t);
+  $('book-teacher-info').innerHTML=`
+    <div class="tav" style="background:${avatarBg(i)};width:44px;height:44px;border-radius:10px;flex-shrink:0">${initials(t.firstName,t.lastName)}</div>
+    <div><strong>${t.firstName} ${t.lastName}</strong><br><span style="font-size:.78rem;color:var(--t2)">${t.subject} · ${t.department}</span></div>`;
+  const slots=DB.slots.filter(s=>s.teacherId===tid&&!s.booked);
+  $('book-slot').innerHTML=slots.length
+    ?slots.map(s=>`<option value="${s.id}">${s.date} · ${s.start}–${s.end}${s.notes?' · '+s.notes:''}</option>`).join('')
+    :'<option value="">No available slots</option>';
+  $('book-purpose').value='';$('book-msg').value='';
+  openModal('modal-book');
+}
+
+function confirmBooking(){
+  const slotId=$('book-slot').value,purpose=$('book-purpose').value.trim();
+  if(!slotId){toast('No slot selected','err');return}
+  if(!purpose){toast('Describe the purpose of the meeting','err');return}
+  const slot=DB.slots.find(s=>s.id===slotId);if(slot)slot.booked=true;
+  DB.appointments.push({id:gid(),studentId:CU.id,teacherId:bookingTid,date:slot?slot.date:'TBD',time:slot?`${slot.start}–${slot.end}`:'TBD',purpose,message:$('book-msg').value,status:'pending',createdAt:new Date().toISOString().split('T')[0]});
+  closeModal('modal-book');toast('Appointment request sent!','ok');loadStudent();
+}
+
+/* ════════════════════════════════════════
+   TEACHER DASHBOARD
+════════════════════════════════════════ */
+function loadTeacher(){
+  showPage('pg-teacher');
+  $('t-name').textContent=`${CU.firstName} ${CU.lastName}`;
+  const tc=DB.teachers.find(t=>t.email===CU.email);if(!tc)return;
+  const my=DB.appointments.filter(a=>a.teacherId===tc.id);
+  $('t-m-pending').textContent=my.filter(a=>a.status==='pending').length;
+  $('t-m-approved').textContent=my.filter(a=>a.status==='approved').length;
+  renderTPending(tc.id);renderTToday(tc.id);renderTSlots(tc.id);renderTAppts('all',tc.id);renderTMsgList();
+  const today=new Date().toISOString().split('T')[0];
+  $('sl-date').min=today;$('sl-date').value=today;
+}
+
+function tTab(name,btn){
+  document.querySelectorAll('#pg-teacher .ni').forEach(n=>n.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  else document.querySelectorAll('#pg-teacher .ni').forEach(n=>{if(n.textContent.toLowerCase().includes(name))n.classList.add('active')});
+  document.querySelectorAll('#pg-teacher .dtab').forEach(t=>t.classList.remove('active'));
+  $(`t-tab-${name}`).classList.add('active');
+}
+
+function renderTPending(tid){
+  const list=DB.appointments.filter(a=>a.teacherId===tid&&a.status==='pending');
+  $('t-pending-list').innerHTML=list.length?list.map(a=>{
+    const s=DB.users.find(u=>u.id===a.studentId);if(!s)return'';
+    return`<div class="ai">
+      <div class="av" style="background:${COLORS[0]};color:#fff">${initials(s.firstName,s.lastName)}</div>
+      <div class="ai-info"><div class="ai-name">${s.firstName} ${s.lastName}</div><div class="ai-meta">${a.date} · ${a.time} · ${a.purpose}</div></div>
+      <div class="ai-actions">
+        <button class="act-btn ab-g" onclick="approveAppt('${a.id}','t')">✓</button>
+        <button class="act-btn ab-r" onclick="cancelAppt('${a.id}','t')">✗</button>
+      </div>
+    </div>`}).join(''):'<div class="empty">No pending requests</div>';
+}
+
+function renderTToday(tid){
+  const today=new Date().toISOString().split('T')[0];
+  const list=DB.appointments.filter(a=>a.teacherId===tid&&a.date===today&&a.status==='approved');
+  $('t-today').innerHTML=list.length?list.map(a=>{
+    const s=DB.users.find(u=>u.id===a.studentId);if(!s)return'';
+    return`<div class="ai">
+      <div class="av" style="background:${COLORS[1]};color:#fff">${initials(s.firstName,s.lastName)}</div>
+      <div class="ai-info"><div class="ai-name">${s.firstName} ${s.lastName}</div><div class="ai-meta">${a.time} · ${a.purpose}</div></div>
+      <span class="sb sb-a">Confirmed</span>
+    </div>`}).join(''):'<div class="empty">No appointments today</div>';
+}
+
+function renderTSlots(tid){
+  const list=DB.slots.filter(s=>s.teacherId===tid);
+  $('t-slots').innerHTML=list.length?list.map(s=>`
+    <div class="slot-item">
+      <div><div class="slot-t">${s.start} – ${s.end}</div><div class="slot-d">${fmt(s.date)}${s.notes?' · '+s.notes:''}</div></div>
+      <div style="display:flex;align-items:center;gap:.7rem">
+        <span class="sb ${s.booked?'sb-a':'sb-p'}">${s.booked?'Booked':'Available'}</span>
+        ${!s.booked?`<button class="act-btn ab-r" onclick="rmSlot('${s.id}')">Remove</button>`:''}
+      </div>
+    </div>`).join(''):'<div class="empty">No slots added yet</div>';
+}
+
+function addSlot(){
+  const tc=DB.teachers.find(t=>t.email===CU.email);if(!tc)return;
+  const date=$('sl-date').value,start=$('sl-start').value,end=$('sl-end').value,notes=$('sl-notes').value;
+  if(!date||!start||!end){toast('Fill in date and time','err');return}
+  if(start>=end){toast('End time must be after start time','err');return}
+  DB.slots.push({id:gid(),teacherId:tc.id,date,start,end,notes,booked:false});
+  toast('Slot added!','ok');renderTSlots(tc.id);
+}
+
+function rmSlot(id){
+  const i=DB.slots.findIndex(s=>s.id===id);if(i>-1)DB.slots.splice(i,1);
+  const tc=DB.teachers.find(t=>t.email===CU.email);if(tc)renderTSlots(tc.id);
+  toast('Slot removed','info');
+}
+
+function approveAppt(id,ctx){
+  const a=DB.appointments.find(x=>x.id===id);if(a){a.status='approved';toast('Appointment approved!','ok')}
+  refreshAfterAppt(ctx);
+}
+function cancelAppt(id,ctx){
+  const a=DB.appointments.find(x=>x.id===id);if(a){a.status='cancelled';toast('Appointment cancelled','info')}
+  refreshAfterAppt(ctx);
+}
+function refreshAfterAppt(ctx){
+  if(ctx==='t'){
+    const tc=DB.teachers.find(t=>t.email===CU.email);
+    if(tc){renderTPending(tc.id);renderTAppts('all',tc.id);renderTToday(tc.id);$('t-m-pending').textContent=DB.appointments.filter(a=>a.teacherId===tc.id&&a.status==='pending').length}
+  }else if(ctx==='a'){renderAdminData()}
+}
+
+function renderTAppts(filter,tid){
+  if(!tid){const tc=DB.teachers.find(t=>t.email===CU.email);tid=tc&&tc.id}
+  if(!tid)return;
+  let list=DB.appointments.filter(a=>a.teacherId===tid);
+  if(filter!=='all')list=list.filter(a=>a.status===filter);
+  $('t-appt-list').innerHTML=list.length?list.map(a=>{
+    const s=DB.users.find(u=>u.id===a.studentId);if(!s)return'';
+    return`<div class="ai">
+      <div class="av" style="background:${COLORS[0]};color:#fff">${initials(s.firstName,s.lastName)}</div>
+      <div class="ai-info"><div class="ai-name">${s.firstName} ${s.lastName} <span style="font-size:.72rem;color:var(--t3)">${s.studentId||''}</span></div><div class="ai-meta">${a.date} · ${a.time} · ${a.purpose}</div></div>
+      <div class="ai-actions">
+        <span class="sb sb-${a.status[0]}">${a.status}</span>
+        ${a.status==='pending'?`<button class="act-btn ab-g" onclick="approveAppt('${a.id}','t')">Approve</button><button class="act-btn ab-r" onclick="cancelAppt('${a.id}','t')">Cancel</button>`:''}
+      </div>
+    </div>`}).join(''):'<div class="empty">No appointments found</div>';
+}
+
+function tApptFilter(btn,f){
+  document.querySelectorAll('#t-tab-appointments .ft').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');renderTAppts(f);
+}
+
+function renderTMsgList(){
+  const tc=DB.teachers.find(t=>t.email===CU.email);if(!tc)return;
+  const partners=new Set();
+  DB.messages.forEach(m=>{
+    if(m.from===CU.id||m.to===CU.id){partners.add(m.from===CU.id?m.to:m.from)}
+    if(m.from===tc.userId||m.to===tc.userId){partners.add(m.from===tc.userId?m.to:m.from)}
+  });
+  $('t-msg-list').innerHTML=[...partners].map(pid=>{
+    const p=DB.users.find(u=>u.id===pid);if(!p)return'';
+    const name=`${p.firstName} ${p.lastName}`;
+    const last=DB.messages.filter(m=>m.from===pid||m.to===pid).pop();
+    return`<div class="mi" onclick="openConvo('t','${pid}','${name}')">
+      <div class="mi-av" style="background:${COLORS[1]};color:#fff">${initials(p.firstName,p.lastName)}</div>
+      <div class="mi-info"><div class="mi-name">${name}</div><div class="mi-prev">${last?last.text:''}</div></div>
+      <div class="mi-time">${last?last.time:''}</div>
+    </div>`;
+  }).join('')||'<div class="empty">No messages</div>';
+}
+
+/* ─── Shared convo renderer ─── */
+function openConvo(role,pid,pname){
+  activeConvo={pid,pname,role};
+  const panelId=`${role}-msg-panel`;
+  const msgs=DB.messages.filter(m=>(m.from===CU.id&&m.to===pid)||(m.from===pid&&m.to===CU.id));
+  $(panelId).innerHTML=`
+    <div class="msg-chat-hdr">
+      <div class="mi-av" style="background:${COLORS[0]};color:#fff;width:34px;height:34px;border-radius:50%">${initials(pname.split(' ')[0],pname.split(' ')[1]||'')}</div>
+      <div><strong>${pname}</strong><br><span>Faculty · EduBook</span></div>
+    </div>
+    <div class="msg-body" id="${role}-chat-body">
+      ${msgs.map(m=>`<div class="mb ${m.from===CU.id?'sent':'recv'}">${m.text}<div class="mb-t">${m.time}</div></div>`).join('')}
+    </div>
+    <div class="msg-compose">
+      <input class="msg-input" id="${role}-minput" placeholder="Type a message…" onkeydown="if(event.key==='Enter')sendMsg('${role}','${pid}','${pname.replace(/'/g,'&apos;')}')">
+      <button class="msg-send" onclick="sendMsg('${role}','${pid}','${pname.replace(/'/g,'&apos;')}')">↑</button>
+    </div>`;
+  const b=$(`${role}-chat-body`);if(b)b.scrollTop=b.scrollHeight;
+}
+
+function sendMsg(role,toId,toName){
+  const el=$(`${role}-minput`);if(!el)return;
+  const text=el.value.trim();if(!text)return;
+  const now=new Date();
+  DB.messages.push({id:gid(),from:CU.id,to:toId,text,time:now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}),date:'Today'});
+  el.value='';openConvo(role,toId,toName);toast('Sent','ok');
+}
+
+/* ════════════════════════════════════════
+   ADMIN DASHBOARD
+════════════════════════════════════════ */
+function loadAdmin(){
+  showPage('pg-admin');renderAdminData();
+}
+
+function aTab(name,btn){
+  document.querySelectorAll('#pg-admin .ni').forEach(n=>n.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  document.querySelectorAll('#pg-admin .dtab').forEach(t=>t.classList.remove('active'));
+  $(`a-tab-${name}`).classList.add('active');
+}
+
+function renderAdminData(){
+  const activeStudents=DB.users.filter(u=>u.role==='student'&&u.status==='active').length;
+  const pending=DB.users.filter(u=>u.role==='student'&&u.status==='pending');
+  $('a-m-teachers').textContent=DB.teachers.length;
+  $('a-m-students').textContent=activeStudents;
+  $('a-m-pending').textContent=pending.length;
+  $('a-badge').textContent=pending.length;
+  renderActivity();renderDepts();renderTeachersTable();renderStudentsTable();renderPendingRegs();
+}
+
+function renderActivity(){
+  const acts=[
+    {txt:'Appointment booked: Alex Johnson → Dr. Mitchell',time:'2 min ago',c:'var(--accent)'},
+    {txt:'Student registration pending: Tom Wilson (Physics)',time:'15 min ago',c:'var(--gold)'},
+    {txt:'Appointment approved: Maria Garcia → Ms. Torres',time:'1 hr ago',c:'var(--green)'},
+    {txt:'Teacher record updated: Prof. James Carter',time:'3 hrs ago',c:'var(--green)'},
+    {txt:'New registration: Maria Garcia (Mathematics)',time:'5 hrs ago',c:'var(--red)'},
+  ];
+  $('a-activity').innerHTML=acts.map(a=>`
+    <div class="act-i"><div class="act-dot" style="background:${a.c}"></div><div><div class="act-txt">${a.txt}</div><div class="act-tm">${a.time}</div></div></div>`).join('');
+}
+
+function renderDepts(){
+  const dmap={};
+  DB.users.filter(u=>u.role==='student').forEach(u=>{if(u.department)dmap[u.department]=(dmap[u.department]||0)+1});
+  const max=Math.max(...Object.values(dmap),1);
+  $('a-depts').innerHTML=Object.entries(dmap).map(([d,c])=>`
+    <div class="dept-row">
+      <div class="dept-lbl">${d}</div>
+      <div class="dept-trk"><div class="dept-bar" style="width:${(c/max*100).toFixed(0)}%"></div></div>
+      <div class="dept-cnt">${c}</div>
+    </div>`).join('');
+}
+
+function renderTeachersTable(){
+  $('t-tbody').innerHTML=DB.teachers.map(t=>`
+    <tr>
+      <td><strong>${t.firstName} ${t.lastName}</strong></td>
+      <td>${t.department}</td>
+      <td>${t.subject}</td>
+      <td style="color:var(--a2)">${t.email}</td>
+      <td><span class="sb sb-a">Active</span></td>
+      <td class="acts">
+        <button class="act-btn ab-b" onclick="openTeacherModal('${t.id}')">Edit</button>
+        <button class="act-btn ab-r" onclick="delTeacher('${t.id}')">Delete</button>
+      </td>
+    </tr>`).join('');
+}
+
+function renderStudentsTable(){
+  $('s-tbody').innerHTML=DB.users.filter(u=>u.role==='student').map(u=>`
+    <tr>
+      <td><strong>${u.firstName} ${u.lastName}</strong></td>
+      <td>${u.studentId||'—'}</td>
+      <td>${u.department||'—'}</td>
+      <td>${u.email}</td>
+      <td><span class="sb ${u.status==='active'?'sb-a':'sb-p'}">${u.status}</span></td>
+      <td class="acts">
+        ${u.status==='pending'?`<button class="act-btn ab-g" onclick="approveStudent('${u.id}')">Approve</button>`:''}
+        <button class="act-btn ab-r" onclick="delStudent('${u.id}')">Remove</button>
+      </td>
+    </tr>`).join('');
+}
+
+function approveStudent(uid){
+  const u=DB.users.find(x=>x.id===uid);if(u){u.status='active';toast(`${u.firstName} approved!`,'ok');renderAdminData()}
+}
+function delStudent(uid){
+  DB.users.splice(DB.users.findIndex(u=>u.id===uid),1);toast('Student removed','info');renderAdminData();
+}
+
+function renderPendingRegs(){
+  const list=DB.users.filter(u=>u.role==='student'&&u.status==='pending');
+  $('a-pending-regs').innerHTML=list.length?list.map(u=>`
+    <div class="preg">
+      <div class="preg-av">${initials(u.firstName,u.lastName)}</div>
+      <div class="preg-info"><strong>${u.firstName} ${u.lastName}</strong><span>${u.studentId||'No ID'} · ${u.department||'No dept'} · ${u.email}</span></div>
+      <div class="preg-acts">
+        <button class="act-btn ab-g" onclick="approveStudent('${u.id}')">✓ Approve</button>
+        <button class="act-btn ab-r" onclick="delStudent('${u.id}')">✗ Reject</button>
+      </div>
+    </div>`).join(''):'<div class="empty">No pending registrations 🎉</div>';
+}
+
+/* ─── Teacher Modal ─── */
+function openTeacherModal(tid=null){
+  editTid=tid;
+  $('tm-title').textContent=tid?'Edit Teacher':'Add Teacher';
+  $('tm-pass-wrap').style.display=tid?'none':'block';
+  if(tid){
+    const t=DB.teachers.find(x=>x.id===tid);if(!t)return;
+    $('tm-fn').value=t.firstName;$('tm-ln').value=t.lastName;
+    $('tm-email').value=t.email;$('tm-dept').value=t.department;
+    $('tm-sub').value=t.subject;$('tm-office').value=t.office;
+  }else{
+    ['tm-fn','tm-ln','tm-email','tm-sub','tm-office','tm-pass'].forEach(id=>$(id).value='');
+    $('tm-dept').value='';
+  }
+  openModal('modal-teacher');
+}
+
+function saveTeacher(){
+  const fn=$('tm-fn').value.trim(),ln=$('tm-ln').value.trim(),email=$('tm-email').value.trim();
+  const dept=$('tm-dept').value,sub=$('tm-sub').value.trim(),office=$('tm-office').value.trim();
+  if(!fn||!ln||!email||!dept||!sub){toast('Fill all required fields','err');return}
+  if(editTid){
+    const t=DB.teachers.find(x=>x.id===editTid);
+    if(t){t.firstName=fn;t.lastName=ln;t.email=email;t.department=dept;t.subject=sub;t.office=office}
+    toast('Teacher updated!','ok');
+  }else{
+    const pass=$('tm-pass').value;if(!pass){toast('Set a temporary password','err');return}
+    const nid=gid();
+    DB.users.push({id:nid,email,password:pass,role:'teacher',firstName:fn,lastName:ln,status:'active'});
+    DB.teachers.push({id:gid(),firstName:fn,lastName:ln,department:dept,subject:sub,email,office,status:'active',userId:nid});
+    toast('Teacher added!','ok');
+  }
+  closeModal('modal-teacher');renderAdminData();
+}
+
+function delTeacher(tid){
+  DB.teachers.splice(DB.teachers.findIndex(t=>t.id===tid),1);
+  toast('Teacher removed','info');renderAdminData();
+}
+
+/* ─── INIT ─── */
+document.addEventListener('DOMContentLoaded',()=>{
+  const today=new Date().toISOString().split('T')[0];
+  document.querySelectorAll('input[type="date"]').forEach(i=>{i.min=today;if(!i.value)i.value=today});
+});
+</script>
+</body>
+</html>
